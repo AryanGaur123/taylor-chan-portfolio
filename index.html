@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taylor Chan — IT & Systems Professional</title>
+  <meta name="description" content="Taylor Chan — Computer Science student at University of San Francisco, incoming IT Desktop Support Intern at Seagate Technology, and Student System Administrator." />
+  <meta property="og:title" content="Taylor Chan — IT & Systems Professional" />
+  <meta property="og:description" content="Computer Science student at USF. Systems Administrator. Incoming Seagate Intern." />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts: Boska (display) + Satoshi (body) + JetBrains Mono -->
+  <link href="https://api.fontshare.com/v2/css?f[]=boska@400,500,700&f[]=satoshi@300,400,500,700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+
+  <!-- Splitting.js for character animation -->
+  <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css" />
+  <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting-cells.css" />
+  <script src="https://unpkg.com/splitting/dist/splitting.min.js" defer></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* ── SPLITTING.JS CHAR ANIMATION ── */
+    .split-text .char {
+      display: inline-block;
+      opacity: 0;
+      animation: char-reveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: calc(var(--char-index) * 28ms + 0.5s);
+    }
+    .split-text-fast .char {
+      display: inline-block;
+      opacity: 0;
+      animation: char-reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: calc(var(--char-index) * 18ms + 0.6s);
+    }
+    @keyframes char-reveal {
+      from { opacity: 0; filter: blur(6px); transform: translateY(12px); }
+      to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+    }
+
+    /* ── GLASSMORPHISM CARD VARIANT ── */
+    .glass-card {
+      background: rgba(17, 15, 34, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(224, 64, 251, 0.12);
+      border-radius: var(--radius-xl);
+    }
+
+    /* ── GRADIENT BORDER ANIMATED ── */
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    .animated-border {
+      border: 2px solid transparent;
+      background: linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+                  conic-gradient(from var(--angle), #e040fb, #9b59f7, #00d4ff, #e040fb) border-box;
+      animation: border-rotate 4s linear infinite;
+    }
+    @keyframes border-rotate {
+      to { --angle: 360deg; }
+    }
+
+    /* ── NEON TEXT GLOW ── */
+    .neon-pink {
+      color: var(--color-primary);
+      text-shadow: 0 0 10px rgba(224,64,251,0.5), 0 0 30px rgba(224,64,251,0.2);
+    }
+    .neon-cyan {
+      color: var(--color-secondary);
+      text-shadow: 0 0 10px rgba(0,212,255,0.4), 0 0 30px rgba(0,212,255,0.15);
+    }
+
+    /* ── STAR PARTICLES ── */
+    .stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── CURSOR GLOW ── */
+    .cursor-glow {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(224,64,251,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: opacity 0.3s;
+      mix-blend-mode: screen;
+    }
+
+    /* ── SECTION FADE STAGGER ── */
+    .stagger-item {
+      opacity: 1;
+    }
+    @supports (animation-timeline: scroll()) {
+      .stagger-item {
+        opacity: 0;
+        animation: reveal-fade linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      .stagger-item:nth-child(2) { animation-range: entry 5% entry 60%; }
+      .stagger-item:nth-child(3) { animation-range: entry 10% entry 65%; }
+      .stagger-item:nth-child(4) { animation-range: entry 15% entry 70%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor glow -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- City grid background -->
+<div class="city-grid" aria-hidden="true"></div>
+
+<!-- Stars canvas -->
+<canvas class="stars-canvas" id="starsCanvas" aria-hidden="true"></canvas>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<header>
+  <nav class="nav" id="mainNav" role="navigation" aria-label="Main navigation">
+    <a href="#" class="nav-logo" aria-label="Taylor Chan — home">
+      <!-- Custom SVG Logo: TC monogram with neon glow -->
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e040fb"/>
+            <stop offset="50%" stop-color="#9b59f7"/>
+            <stop offset="100%" stop-color="#00d4ff"/>
+          </linearGradient>
+          <filter id="logoGlow">
+            <feGaussianBlur stdDeviation="1.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Hexagon background -->
+        <path d="M18 2 L32 10 L32 26 L18 34 L4 26 L4 10 Z" fill="rgba(224,64,251,0.08)" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#logoGlow)"/>
+        <!-- T -->
+        <text x="6" y="24" font-family="Georgia, serif" font-weight="700" font-size="13" fill="url(#logoGrad)" filter="url(#logoGlow)">TC</text>
+      </svg>
+      <span class="nav-logo-text">Taylor Chan</span>
+    </a>
+
+    <ul class="nav-links" id="navLinks" role="list">
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact" class="nav-cta">
+        <i data-lucide="mail" style="width:14px;height:14px"></i>
+        Contact
+      </a></li>
+    </ul>
+
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero" id="home" aria-labelledby="hero-heading">
+  <div class="hero-aurora" aria-hidden="true"></div>
+  <div class="hero-orb hero-orb--1" aria-hidden="true"></div>
+  <div class="hero-orb hero-orb--2" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow" aria-label="Based in San Francisco">
+      <i data-lucide="map-pin" style="width:12px;height:12px"></i>
+      San Francisco, CA
+    </div>
+
+    <h1 class="hero-name" id="hero-heading">
+      <span class="hero-name-gradient">Taylor Chan</span>
+    </h1>
+
+    <p class="hero-title">
+      <strong>CS Student</strong> &amp; IT Systems Professional
+    </p>
+
+    <div class="hero-badges" role="list">
+      <span class="badge badge--pink" role="listitem">
+        <i data-lucide="cpu" style="width:11px;height:11px"></i>
+        Systems Admin
+      </span>
+      <span class="badge badge--cyan" role="listitem">
+        <i data-lucide="terminal" style="width:11px;height:11px"></i>
+        Linux · macOS · Windows
+      </span>
+      <span class="badge badge--purple" role="listitem">
+        <i data-lucide="graduation-cap" style="width:11px;height:11px"></i>
+        B.S. Computer Science
+      </span>
+      <span class="badge badge--pink" role="listitem">
+        <i data-lucide="briefcase" style="width:11px;height:11px"></i>
+        Incoming @ Seagate
+      </span>
+    </div>
+
+    <div class="hero-cta-group">
+      <a href="#experience" class="btn btn--primary">
+        <i data-lucide="folder-open" style="width:16px;height:16px"></i>
+        View Experience
+      </a>
+      <a href="#contact" class="btn btn--outline">
+        <i data-lucide="send" style="width:16px;height:16px"></i>
+        Get in Touch
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator" aria-hidden="true">
+    <div class="scroll-mouse">
+      <div class="scroll-mouse-dot"></div>
+    </div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- ═══════════════════ MARQUEE ═══════════════════ -->
+<div class="marquee-section" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item"><span>✦</span> Linux</div>
+    <div class="marquee-item"><span>✦</span> Windows Server</div>
+    <div class="marquee-item"><span>✦</span> macOS</div>
+    <div class="marquee-item"><span>✦</span> SSH</div>
+    <div class="marquee-item"><span>✦</span> PowerShell</div>
+    <div class="marquee-item"><span>✦</span> Virtualization</div>
+    <div class="marquee-item"><span>✦</span> Imaging</div>
+    <div class="marquee-item"><span>✦</span> Network Admin</div>
+    <div class="marquee-item"><span>✦</span> Hardware Repair</div>
+    <div class="marquee-item"><span>✦</span> Active Directory</div>
+    <div class="marquee-item"><span>✦</span> Seagate</div>
+    <div class="marquee-item"><span>✦</span> University of San Francisco</div>
+    <!-- Duplicate for seamless loop -->
+    <div class="marquee-item"><span>✦</span> Linux</div>
+    <div class="marquee-item"><span>✦</span> Windows Server</div>
+    <div class="marquee-item"><span>✦</span> macOS</div>
+    <div class="marquee-item"><span>✦</span> SSH</div>
+    <div class="marquee-item"><span>✦</span> PowerShell</div>
+    <div class="marquee-item"><span>✦</span> Virtualization</div>
+    <div class="marquee-item"><span>✦</span> Imaging</div>
+    <div class="marquee-item"><span>✦</span> Network Admin</div>
+    <div class="marquee-item"><span>✦</span> Hardware Repair</div>
+    <div class="marquee-item"><span>✦</span> Active Directory</div>
+    <div class="marquee-item"><span>✦</span> Seagate</div>
+    <div class="marquee-item"><span>✦</span> University of San Francisco</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ ABOUT ═══════════════════ -->
+<section class="section" id="about" aria-labelledby="about-heading">
+  <div class="section-inner">
+    <div class="about-grid">
+
+      <!-- Visual / Card -->
+      <div class="about-visual reveal">
+        <div class="about-card-art animated-border">
+          <!-- City night SVG art -->
+          <svg class="about-city-art" viewBox="0 0 380 475" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#080611"/>
+                <stop offset="60%" stop-color="#120930"/>
+                <stop offset="100%" stop-color="#1a0535"/>
+              </linearGradient>
+              <linearGradient id="buildGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1c1040"/>
+                <stop offset="100%" stop-color="#0d0b22"/>
+              </linearGradient>
+              <filter id="cityGlow">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="windowGlow">
+                <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <radialGradient id="moonGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#e040fb" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#9b59f7" stop-opacity="0.1"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Sky -->
+            <rect width="380" height="475" fill="url(#skyGrad)"/>
+
+            <!-- Moon glow -->
+            <circle cx="300" cy="60" r="50" fill="url(#moonGrad)" opacity="0.4" filter="url(#cityGlow)"/>
+            <circle cx="300" cy="60" r="22" fill="#e8b4ff" opacity="0.6"/>
+            <circle cx="300" cy="60" r="16" fill="white" opacity="0.4"/>
+
+            <!-- Stars -->
+            <circle cx="40" cy="30" r="1.5" fill="#e040fb" opacity="0.8"/>
+            <circle cx="80" cy="55" r="1" fill="#00d4ff" opacity="0.7"/>
+            <circle cx="130" cy="20" r="1.5" fill="white" opacity="0.6"/>
+            <circle cx="180" cy="45" r="1" fill="#9b59f7" opacity="0.8"/>
+            <circle cx="220" cy="25" r="1.5" fill="white" opacity="0.5"/>
+            <circle cx="250" cy="80" r="1" fill="#00d4ff" opacity="0.6"/>
+            <circle cx="340" cy="40" r="1" fill="white" opacity="0.5"/>
+            <circle cx="60" cy="80" r="1" fill="#e040fb" opacity="0.5"/>
+            <circle cx="160" cy="70" r="1.5" fill="white" opacity="0.4"/>
+            <circle cx="350" cy="90" r="1" fill="#9b59f7" opacity="0.6"/>
+
+            <!-- Far buildings -->
+            <rect x="0" y="260" width="50" height="215" fill="url(#buildGrad)" opacity="0.6"/>
+            <rect x="30" y="230" width="35" height="245" fill="url(#buildGrad)" opacity="0.5"/>
+            <rect x="320" y="250" width="60" height="225" fill="url(#buildGrad)" opacity="0.6"/>
+            <rect x="340" y="220" width="40" height="255" fill="url(#buildGrad)" opacity="0.5"/>
+
+            <!-- Mid buildings -->
+            <rect x="55" y="200" width="70" height="275" fill="#150d30"/>
+            <rect x="115" y="170" width="55" height="305" fill="#12092a"/>
+            <rect x="160" y="215" width="60" height="260" fill="#15102e"/>
+            <rect x="200" y="185" width="80" height="290" fill="#110928"/>
+            <rect x="270" y="200" width="55" height="275" fill="#140c2e"/>
+
+            <!-- Tall center building -->
+            <rect x="140" y="120" width="100" height="355" fill="#1a1040"/>
+
+            <!-- Building windows — pink glow -->
+            <rect x="62" y="215" width="8" height="10" fill="#e040fb" opacity="0.7" filter="url(#windowGlow)"/>
+            <rect x="75" y="215" width="8" height="10" fill="#9b59f7" opacity="0.5" filter="url(#windowGlow)"/>
+            <rect x="62" y="235" width="8" height="10" fill="#00d4ff" opacity="0.6" filter="url(#windowGlow)"/>
+            <rect x="75" y="235" width="8" height="10" fill="#e040fb" opacity="0.4" filter="url(#windowGlow)"/>
+            <rect x="62" y="255" width="8" height="10" fill="#9b59f7" opacity="0.5" filter="url(#windowGlow)"/>
+
+            <rect x="122" y="185" width="7" height="9" fill="#e040fb" opacity="0.6" filter="url(#windowGlow)"/>
+            <rect x="134" y="185" width="7" height="9" fill="#00d4ff" opacity="0.7" filter="url(#windowGlow)"/>
+            <rect x="122" y="202" width="7" height="9" fill="#ffb547" opacity="0.5" filter="url(#windowGlow)"/>
+            <rect x="134" y="202" width="7" height="9" fill="#9b59f7" opacity="0.6" filter="url(#windowGlow)"/>
+            <rect x="122" y="219" width="7" height="9" fill="#e040fb" opacity="0.4" filter="url(#windowGlow)"/>
+            <rect x="134" y="219" width="7" height="9" fill="#00d4ff" opacity="0.5" filter="url(#windowGlow)"/>
+
+            <!-- Center building windows -->
+            <rect x="152" y="135" width="10" height="12" fill="#e040fb" opacity="0.7" filter="url(#windowGlow)"/>
+            <rect x="168" y="135" width="10" height="12" fill="#9b59f7" opacity="0.6" filter="url(#windowGlow)"/>
+            <rect x="184" y="135" width="10" height="12" fill="#00d4ff" opacity="0.8" filter="url(#windowGlow)"/>
+            <rect x="200" y="135" width="10" height="12" fill="#e040fb" opacity="0.5" filter="url(#windowGlow)"/>
+            <rect x="152" y="158" width="10" height="12" fill="#00d4ff" opacity="0.6" filter="url(#windowGlow)"/>
+            <rect x="168" y="158" width="10" height="12" fill="#ffb547" opacity="0.7" filter="url(#windowGlow)"/>
+            <rect x="184" y="158" width="10" height="12" fill="#9b59f7" opacity="0.5" filter="url(#windowGlow)"/>
+            <rect x="200" y="158" width="10" height="12" fill="#e040fb" opacity="0.8" filter="url(#windowGlow)"/>
+            <rect x="216" y="158" width="10" height="12" fill="#00d4ff" opacity="0.6" filter="url(#windowGlow)"/>
+            <rect x="152" y="181" width="10" height="12" fill="#9b59f7" opacity="0.7" filter="url(#windowGlow)"/>
+            <rect x="168" y="181" width="10" height="12" fill="#e040fb" opacity="0.5" filter="url(#windowGlow)"/>
+            <rect x="216" y="181" width="10" height="12" fill="#e040fb" opacity="0.6" filter="url(#windowGlow)"/>
+
+            <rect x="207" y="200" width="9" height="11" fill="#e040fb" opacity="0.65" filter="url(#windowGlow)"/>
+            <rect x="220" y="200" width="9" height="11" fill="#00d4ff" opacity="0.7" filter="url(#windowGlow)"/>
+            <rect x="233" y="200" width="9" height="11" fill="#9b59f7" opacity="0.55" filter="url(#windowGlow)"/>
+            <rect x="207" y="220" width="9" height="11" fill="#00d4ff" opacity="0.5" filter="url(#windowGlow)"/>
+            <rect x="220" y="220" width="9" height="11" fill="#e040fb" opacity="0.6" filter="url(#windowGlow)"/>
+
+            <rect x="276" y="215" width="8" height="10" fill="#e040fb" opacity="0.7" filter="url(#windowGlow)"/>
+            <rect x="289" y="215" width="8" height="10" fill="#9b59f7" opacity="0.5" filter="url(#windowGlow)"/>
+            <rect x="276" y="235" width="8" height="10" fill="#00d4ff" opacity="0.6" filter="url(#windowGlow)"/>
+
+            <!-- Ground / street -->
+            <rect x="0" y="430" width="380" height="45" fill="#08060f"/>
+            <!-- Street reflection glow -->
+            <rect x="0" y="430" width="380" height="2" fill="#e040fb" opacity="0.15"/>
+            <!-- Road lines -->
+            <rect x="60" y="445" width="260" height="1" fill="#2a2545" opacity="0.6"/>
+
+            <!-- Ground reflections -->
+            <ellipse cx="190" cy="440" rx="180" ry="20" fill="rgba(155,89,247,0.06)" filter="url(#cityGlow)"/>
+
+            <!-- Foreground overlay gradient -->
+            <rect x="0" y="0" width="380" height="475" fill="url(#skyGrad)" opacity="0.15"/>
+          </svg>
+
+          <div class="about-card-overlay"></div>
+          <div class="about-card-info">
+            <div class="about-card-name">Taylor Chan</div>
+            <div class="about-card-role">// sys.admin &amp; cs.student</div>
+          </div>
+        </div>
+
+        <!-- Floating stats -->
+        <div class="about-stat-float about-stat-float--1 glass-card" aria-label="Computer Science student">
+          <div class="about-stat-num">CS</div>
+          <div class="about-stat-label">Major</div>
+        </div>
+        <div class="about-stat-float about-stat-float--2 glass-card" aria-label="Graduating December 2026">
+          <div class="about-stat-num">Dec<br/>'26</div>
+          <div class="about-stat-label">Graduation</div>
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div class="about-text reveal">
+        <div>
+          <div class="section-label">
+            <i data-lucide="user" style="width:12px;height:12px"></i>
+            About
+          </div>
+          <h2 class="section-title" id="about-heading">
+            Building reliable systems,<br/>
+            <span class="neon-pink">one command</span> at a time.
+          </h2>
+        </div>
+
+        <p class="about-bio">
+          I'm a <strong>Computer Science student</strong> at the University of San Francisco, graduating December 2026. I thrive at the intersection of <span class="highlight">infrastructure, hardware, and problem-solving</span> — keeping systems running smoothly so the people who depend on them never have to worry.
+        </p>
+
+        <p class="about-bio">
+          As a <strong>Student System Administrator</strong> at USF, I manage day-to-day IT operations across Linux, macOS, and Windows environments — from user account provisioning to server monitoring and hands-on hardware repairs. This summer, I'm bringing that experience to <strong>Seagate Technology</strong> as an IT Desktop Support Intern.
+        </p>
+
+        <div class="about-edu glass-card">
+          <div class="about-edu-icon">
+            <i data-lucide="graduation-cap" style="width:20px;height:20px"></i>
+          </div>
+          <div>
+            <div class="about-edu-title">University of San Francisco</div>
+            <div class="about-edu-sub">B.S. Computer Science</div>
+            <div class="about-edu-grad">
+              <i data-lucide="calendar" style="width:11px;height:11px"></i>
+              Graduating December 2026
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ EXPERIENCE ═══════════════════ -->
+<section class="section experience-section" id="experience" aria-labelledby="experience-heading">
+  <div class="section-inner--narrow">
+    <div class="section-label">
+      <i data-lucide="briefcase" style="width:12px;height:12px"></i>
+      Experience
+    </div>
+    <h2 class="section-title" id="experience-heading">
+      Where I've Made<br/>
+      <span class="neon-cyan">an Impact</span>
+    </h2>
+    <p class="section-subtitle">From campus server rooms to enterprise IT environments — hands-on systems work at every level.</p>
+
+    <div class="timeline" role="list">
+
+      <!-- Seagate -->
+      <div class="timeline-item stagger-item" role="listitem">
+        <div class="timeline-dot timeline-dot--active" aria-hidden="true"></div>
+        <div class="timeline-card glass-card">
+          <div class="timeline-header">
+            <div>
+              <div class="timeline-role">IT Desktop Support Intern</div>
+              <div class="timeline-company">
+                <i data-lucide="building-2" style="width:13px;height:13px"></i>
+                Seagate Technology
+              </div>
+            </div>
+            <span class="timeline-date">Summer 2026 · Incoming</span>
+          </div>
+          <ul class="timeline-bullets" role="list">
+            <li>Upcoming role providing enterprise-level IT desktop support at a global data storage leader</li>
+            <li>Will apply hands-on systems administration experience to support hardware and software environments</li>
+            <li>Building on experience with multi-platform OS support, hardware diagnostics, and end-user troubleshooting</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- USF Sys Admin -->
+      <div class="timeline-item stagger-item" role="listitem">
+        <div class="timeline-dot" aria-hidden="true"></div>
+        <div class="timeline-card glass-card">
+          <div class="timeline-header">
+            <div>
+              <div class="timeline-role">Student System Administrator</div>
+              <div class="timeline-company">
+                <i data-lucide="university" style="width:13px;height:13px"></i>
+                University of San Francisco
+              </div>
+            </div>
+            <span class="timeline-date">Current</span>
+          </div>
+          <ul class="timeline-bullets" role="list">
+            <li>Administer Linux, macOS, and Windows environments across campus computing infrastructure</li>
+            <li>Set up and manage user accounts, permissions, and access control for faculty and students</li>
+            <li>Monitor and maintain computers, servers, and network devices to ensure uptime and performance</li>
+            <li>Troubleshoot hardware, software, and network connectivity issues for the campus community</li>
+            <li>Perform physical hardware upgrades including RAM and SSD installation and replacement</li>
+            <li>Install, update, and maintain software packages across managed devices and servers</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ SKILLS ═══════════════════ -->
+<section class="section skills-section" id="skills" aria-labelledby="skills-heading">
+  <div class="section-inner">
+    <div class="section-label">
+      <i data-lucide="layers" style="width:12px;height:12px"></i>
+      Skills
+    </div>
+    <h2 class="section-title" id="skills-heading">
+      Tools &amp; <span class="neon-pink">Technologies</span>
+    </h2>
+    <p class="section-subtitle">A cross-platform toolkit built from real-world systems work, not just coursework.</p>
+
+    <div class="skills-grid">
+
+      <div class="skill-card stagger-item">
+        <div class="skill-card-icon skill-card-icon--pink">🐧</div>
+        <div class="skill-card-title">Operating Systems</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Linux</span>
+          <span class="skill-pill">macOS</span>
+          <span class="skill-pill">Windows</span>
+          <span class="skill-pill">Windows Server</span>
+          <span class="skill-pill">Ubuntu</span>
+        </div>
+      </div>
+
+      <div class="skill-card stagger-item">
+        <div class="skill-card-icon skill-card-icon--cyan">⚡</div>
+        <div class="skill-card-title">Command Line &amp; Scripting</div>
+        <div class="skill-pills">
+          <span class="skill-pill">SSH</span>
+          <span class="skill-pill">PowerShell</span>
+          <span class="skill-pill">Bash</span>
+          <span class="skill-pill">Shell Scripting</span>
+          <span class="skill-pill">CLI Tools</span>
+        </div>
+      </div>
+
+      <div class="skill-card stagger-item">
+        <div class="skill-card-icon skill-card-icon--purple">🖥️</div>
+        <div class="skill-card-title">Virtualization &amp; Imaging</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Virtualization</span>
+          <span class="skill-pill">System Imaging</span>
+          <span class="skill-pill">VM Configuration</span>
+          <span class="skill-pill">Deployment</span>
+        </div>
+      </div>
+
+      <div class="skill-card stagger-item">
+        <div class="skill-card-icon skill-card-icon--pink">🔧</div>
+        <div class="skill-card-title">Hardware &amp; Repair</div>
+        <div class="skill-pills">
+          <span class="skill-pill">RAM Install</span>
+          <span class="skill-pill">SSD Replacement</span>
+          <span class="skill-pill">Hardware Diag.</span>
+          <span class="skill-pill">Component Repair</span>
+        </div>
+      </div>
+
+      <div class="skill-card stagger-item">
+        <div class="skill-card-icon skill-card-icon--cyan">🌐</div>
+        <div class="skill-card-title">Networking &amp; Systems</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Network Monitoring</span>
+          <span class="skill-pill">Server Admin</span>
+          <span class="skill-pill">Connectivity Debug</span>
+          <span class="skill-pill">User Accounts</span>
+          <span class="skill-pill">Access Control</span>
+        </div>
+      </div>
+
+      <div class="skill-card stagger-item">
+        <div class="skill-card-icon skill-card-icon--purple">📚</div>
+        <div class="skill-card-title">Computer Science</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Data Structures</span>
+          <span class="skill-pill">Algorithms</span>
+          <span class="skill-pill">Systems Design</span>
+          <span class="skill-pill">Problem Solving</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ CONTACT ═══════════════════ -->
+<section class="section contact-section" id="contact" aria-labelledby="contact-heading">
+  <div class="section-inner">
+    <div class="contact-card">
+      <div class="contact-glow" aria-hidden="true"></div>
+      <div class="section-label" style="justify-content:center;margin-bottom:var(--space-6)">
+        <i data-lucide="zap" style="width:12px;height:12px"></i>
+        Let's Connect
+      </div>
+      <h2 class="section-title" id="contact-heading" style="margin-bottom:var(--space-4)">
+        Open to <span class="neon-pink">Opportunities</span>
+      </h2>
+      <p class="section-subtitle" style="margin:0 auto;text-align:center;max-width:50ch">
+        Whether you're looking for an IT intern, a systems-minded CS student, or just want to talk tech — my inbox is open.
+      </p>
+
+      <div class="contact-links">
+        <a href="mailto:taylor.chan@usfca.edu" class="contact-link" aria-label="Email Taylor Chan">
+          <i data-lucide="mail" style="width:16px;height:16px"></i>
+          Email Me
+        </a>
+        <a href="https://linkedin.com/in/taylorchan" class="contact-link contact-link--cyan" target="_blank" rel="noopener noreferrer" aria-label="Taylor Chan on LinkedIn">
+          <i data-lucide="linkedin" style="width:16px;height:16px"></i>
+          LinkedIn
+        </a>
+        <a href="https://github.com/taylorchan" class="contact-link contact-link--purple" target="_blank" rel="noopener noreferrer" aria-label="Taylor Chan on GitHub">
+          <i data-lucide="github" style="width:16px;height:16px"></i>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer class="footer">
+  <p class="footer-text">
+    &copy; 2026 Taylor Chan
+    <span>✦</span>
+    Designed &amp; Built with care
+    <span>✦</span>
+    <span style="font-family:var(--font-mono);color:var(--color-text-faint)">University of San Francisco</span>
+  </p>
+</footer>
+
+<!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+<script>
+// ── LUCIDE ICONS ──
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide) lucide.createIcons();
+});
+
+// ── SPLITTING.JS ──
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.Splitting) {
+    Splitting({ target: '[data-splitting]', by: 'chars' });
+  }
+});
+
+// ── NAV SCROLL BEHAVIOR ──
+const nav = document.getElementById('mainNav');
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  const current = window.scrollY;
+  if (current > 80) nav.classList.add('nav--scrolled');
+  else nav.classList.remove('nav--scrolled');
+  lastScroll = current;
+}, { passive: true });
+
+// ── HAMBURGER MENU ──
+const hamburger = document.getElementById('hamburger');
+const navLinks  = document.getElementById('navLinks');
+hamburger.addEventListener('click', () => {
+  const isOpen = navLinks.classList.toggle('nav--open');
+  hamburger.setAttribute('aria-expanded', isOpen);
+  const spans = hamburger.querySelectorAll('span');
+  if (isOpen) {
+    spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+    spans[1].style.opacity = '0';
+    spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+  } else {
+    spans[0].style.transform = '';
+    spans[1].style.opacity = '';
+    spans[2].style.transform = '';
+  }
+});
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    navLinks.classList.remove('nav--open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    const spans = hamburger.querySelectorAll('span');
+    spans[0].style.transform = '';
+    spans[1].style.opacity = '';
+    spans[2].style.transform = '';
+  });
+});
+
+// ── CURSOR GLOW ──
+const cursorGlow = document.getElementById('cursorGlow');
+let cx = -300, cy = -300;
+let tx = -300, ty = -300;
+document.addEventListener('mousemove', e => {
+  tx = e.clientX; ty = e.clientY;
+}, { passive: true });
+(function animateCursor() {
+  cx += (tx - cx) * 0.08;
+  cy += (ty - cy) * 0.08;
+  cursorGlow.style.left = cx + 'px';
+  cursorGlow.style.top  = cy + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+
+// ── STAR PARTICLES ──
+(function() {
+  const canvas = document.getElementById('starsCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight;
+  canvas.width = W; canvas.height = H;
+
+  const STAR_COUNT = 120;
+  const stars = Array.from({ length: STAR_COUNT }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 1.5 + 0.3,
+    speed: Math.random() * 0.15 + 0.05,
+    opacity: Math.random() * 0.6 + 0.1,
+    twinkle: Math.random() * Math.PI * 2,
+    twinkleSpeed: Math.random() * 0.02 + 0.005,
+    color: ['#e040fb','#9b59f7','#00d4ff','white','white'][Math.floor(Math.random()*5)]
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const t = Date.now() * 0.001;
+    stars.forEach(s => {
+      s.twinkle += s.twinkleSpeed;
+      const alpha = s.opacity * (0.6 + 0.4 * Math.sin(s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      // Drift slowly upward
+      s.y -= s.speed;
+      if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  window.addEventListener('resize', () => {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W; canvas.height = H;
+  });
+})();
+
+// ── LUCIDE ICONS AFTER ASYNC LOAD ──
+window.addEventListener('load', () => {
+  if (window.lucide) lucide.createIcons();
+});
+</script>
+
+</body>
+</html>
